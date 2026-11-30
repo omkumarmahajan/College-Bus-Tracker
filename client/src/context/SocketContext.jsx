@@ -11,7 +11,17 @@ export const SocketProvider = ({ children }) => {
   const [activeAlert, setActiveAlert] = useState(null);
 
   useEffect(() => {
-    const socketUrl = import.meta.env.VITE_SOCKET_URL || 'http://localhost:5000';
+    const isDeployed = typeof window !== 'undefined' && 
+      window.location.hostname !== 'localhost' && 
+      window.location.hostname !== '127.0.0.1';
+
+    const socketUrl = import.meta.env.VITE_SOCKET_URL || (isDeployed ? null : 'http://localhost:5000');
+
+    if (!socketUrl) {
+      console.log('⚡ Running in cloud REST mode. (To enable live WebSockets in production, set VITE_SOCKET_URL)');
+      return;
+    }
+
     const socketInstance = io(socketUrl, {
       transports: ['websocket', 'polling'],
       reconnectionAttempts: 10,

@@ -1,4 +1,8 @@
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+const isDeployed = typeof window !== 'undefined' && 
+  window.location.hostname !== 'localhost' && 
+  window.location.hostname !== '127.0.0.1';
+
+const API_BASE = import.meta.env.VITE_API_URL || (isDeployed ? '/api' : 'http://localhost:5000/api');
 
 const request = async (endpoint, options = {}) => {
   const token = localStorage.getItem('cbt_token');
